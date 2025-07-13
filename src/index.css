@@ -1,0 +1,22 @@
+/* Google font link */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Epilogue:ital,wght@0,100..900;1,100..900&display=swap');
+
+/* Tailwind & DaisyUi */
+@import "tailwindcss";
+@plugin "daisyui";
+
+/* Theme setup */
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  --color-primary: #ff3600;
+  --color-secondary: #040401;
+  --color-accent: #616161;
+  --color-base-200: #fff8f6;
+}
+
+/* Font setup */
+@theme {
+  --font-heading: "Epilogue", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+}
