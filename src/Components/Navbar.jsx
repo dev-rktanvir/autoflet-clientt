@@ -1,14 +1,36 @@
-import React from 'react';
+import React, { use } from 'react';
 import { Link, NavLink } from 'react-router';
 import logo from '../assets/logo.png';
+import { AuthContext } from '../provider/AuthProvider';
+import Swal from 'sweetalert2';
 
 const Navbar = () => {
+    const { user, logOut } = use(AuthContext);
+
+    const handleLogout = () => {
+        logOut()
+            .then(() => {
+                Swal.fire({
+                    title: "Logout Successfully!",
+                    text: "You have Successfully logged Out",
+                    icon: "success"
+                });
+            })
+            .catch(error => {
+                console.log(error)
+            })
+    }
     const links = <>
+        {
+            user && <>
+                <li className='hover:text-primary'><NavLink to='/add-car'>Add Car</NavLink></li>
+                <li className='hover:text-primary'><NavLink to='/my-cars'>My Cars</NavLink></li>
+                <li className='hover:text-primary'><NavLink to='/my-bookings'>My Bookings</NavLink></li>
+            </>
+        }
         <li className='hover:text-primary'><NavLink to='/'>Home</NavLink></li>
         <li className='hover:text-primary'><NavLink to='/available-car'>Available Cars</NavLink></li>
-        <li className='hover:text-primary'><NavLink to='/add-car'>Add Car</NavLink></li>
-        <li className='hover:text-primary'><NavLink to='/my-cars'>My Cars</NavLink></li>
-        <li className='hover:text-primary'><NavLink to='/my-bookings'>My Bookings</NavLink></li>
+
     </>
     return (
         <div>
@@ -39,8 +61,13 @@ const Navbar = () => {
                     </ul>
                 </div>
                 <div className="navbar-end">
-                    <Link to='/login'> <button className='px-8 py-2 font-body text-white bg-primary font-bold rounded-lg cursor-pointer'>Login</button></Link>
-                    <Link>Logout</Link>
+                    {
+                        user ? <button onClick={handleLogout} className='px-8 py-2 font-body text-white bg-primary font-bold rounded-lg cursor-pointer'>Logout</button>
+                            :
+                            <Link to='/login'> <button className='px-8 py-2 font-body text-white bg-primary font-bold rounded-lg cursor-pointer'>Login</button></Link>
+                    }
+
+
                 </div>
             </div>
         </div>

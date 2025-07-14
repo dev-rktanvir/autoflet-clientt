@@ -1,14 +1,60 @@
 import { Link } from 'react-router';
 import login from '../../assets/lottifiles/login.json';
 import Lottie from 'lottie-react';
+import { useContext } from 'react';
+import { AuthContext } from '../../provider/AuthProvider';
+import Swal from 'sweetalert2';
 
 const Login = () => {
+    const { loginUser, googleLogin, setUser } = useContext(AuthContext);
+
     const handleLogin = e => {
         e.preventDefault();
         const form = e.target;
         const email = form.email.value;
         const password = form.password.value;
-    }
+
+        loginUser(email, password)
+            .then(data => {
+                const user = data.user;
+                setUser(user); // Optional: if you're managing user state
+                Swal.fire({
+                    title: "Login Successful!",
+                    text: "Welcome back!",
+                    icon: "success"
+                });
+            })
+            .catch(error => {
+                console.error('Login Error:', error);
+                Swal.fire({
+                    title: "Login Failed!",
+                    text: error.message,
+                    icon: "error"
+                });
+            });
+    };
+
+    const handleGoogleLogin = () => {
+        googleLogin()
+            .then(result => {
+                const user = result.user;
+                setUser(user);
+                Swal.fire({
+                    title: "Login Successful!",
+                    text: `Welcome ${user.displayName}`,
+                    icon: "success"
+                });
+            })
+            .catch(error => {
+                console.error('Google Sign-In Error:', error);
+                Swal.fire({
+                    title: "Login Failed!",
+                    text: error.message,
+                    icon: "error"
+                });
+            });
+    };
+
     return (
         <div className="min-h-[80vh] w-11/12 mx-auto flex flex-col md:flex-row items-center justify-center bg-base-100">
             {/* Left: Form */}
@@ -37,8 +83,19 @@ const Login = () => {
                             className="input input-bordered w-full"
                         />
                     </div>
-                    <button className="btn btn-primary w-full mt-4">Login</button>
+                    <button type='submit' className="btn btn-primary w-full mt-4">Login</button>
                 </form>
+
+                <div className="divider">OR</div>
+
+                <button
+                    onClick={handleGoogleLogin}
+                    className="btn btn-outline w-full"
+                >
+                    <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="w-5 h-5 mr-2" />
+                    Continue with Google
+                </button>
+
                 <p className="text-sm mt-4 text-center">
                     Don't have an account?{' '}
                     <Link to="/register" className="link link-primary">
