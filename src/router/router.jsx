@@ -3,6 +3,7 @@ import MainLayout from "../Layouts/MainLayout";
 import Home from "../Pages/Home/Home";
 import Register from "../Pages/Register/Register";
 import Login from "../Pages/Login/Login";
+import AddCar from "../Pages/add car/AddCar";
 
 const router = createBrowserRouter([
   {
@@ -12,6 +13,10 @@ const router = createBrowserRouter([
         {
             index: true,
             Component: Home
+        },
+        {
+          path: '/add-car',
+          Component: AddCar
         },
         {
             path: '/register',

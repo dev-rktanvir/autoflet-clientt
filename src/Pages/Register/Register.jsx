@@ -4,6 +4,7 @@ import Lottie from 'lottie-react';
 import { useContext } from 'react';
 import { AuthContext } from '../../provider/AuthProvider';
 import Swal from 'sweetalert2';
+import { updateProfile } from 'firebase/auth';
 
 const Register = () => {
     const { createUser, googleLogin, setUser } = useContext(AuthContext);
@@ -18,7 +19,15 @@ const Register = () => {
         createUser(email, password)
             .then(data => {
                 const user = data.user;
-                console.log('User Created:', user);
+                updateProfile(user, {
+                    displayName: name
+                })
+                Swal.fire({
+                    title: "Success!",
+                    text: "Registration Successful!",
+                    icon: "success"
+                });
+                form.reset();
             })
             .catch(error => {
                 console.error('Error:', error);

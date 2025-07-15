@@ -5,7 +5,7 @@ import { AuthContext } from '../provider/AuthProvider';
 import Swal from 'sweetalert2';
 
 const Navbar = () => {
-    const { user, logOut } = use(AuthContext);
+    const { user, logOut, loading } = use(AuthContext);
 
     const handleLogout = () => {
         logOut()
@@ -21,6 +21,9 @@ const Navbar = () => {
             })
     }
     const links = <>
+
+        <li className='hover:text-primary'><NavLink to='/'>Home</NavLink></li>
+        <li className='hover:text-primary'><NavLink to='/available-car'>Available Cars</NavLink></li>
         {
             user && <>
                 <li className='hover:text-primary'><NavLink to='/add-car'>Add Car</NavLink></li>
@@ -28,10 +31,16 @@ const Navbar = () => {
                 <li className='hover:text-primary'><NavLink to='/my-bookings'>My Bookings</NavLink></li>
             </>
         }
-        <li className='hover:text-primary'><NavLink to='/'>Home</NavLink></li>
-        <li className='hover:text-primary'><NavLink to='/available-car'>Available Cars</NavLink></li>
 
     </>
+    if (loading) {
+        return (
+            <div className="flex justify-center items-center min-h-[100px]">
+                <span className="loading loading-spinner text-primary loading-lg"></span>
+            </div>
+        );
+    }
+
     return (
         <div>
             <div className="navbar bg-base-100 shadow-sm px-5">

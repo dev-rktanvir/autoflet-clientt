@@ -17,7 +17,7 @@ const Login = () => {
         loginUser(email, password)
             .then(data => {
                 const user = data.user;
-                setUser(user); // Optional: if you're managing user state
+                setUser(user);
                 Swal.fire({
                     title: "Login Successful!",
                     text: "Welcome back!",
@@ -56,7 +56,7 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-[80vh] w-11/12 mx-auto flex flex-col md:flex-row items-center justify-center bg-base-100">
+        <div className="min-h-[80vh] w-11/12 mx-auto flex flex-col md:flex-row items-center justify-center bg-base-100 mt-10">
             {/* Left: Form */}
             <div className="w-full md:w-1/2 p-8 md:p-16">
                 <h2 className="text-3xl font-bold mb-6 text-center md:text-left">Welcome Back</h2>
