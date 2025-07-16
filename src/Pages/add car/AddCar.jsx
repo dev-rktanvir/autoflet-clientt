@@ -48,7 +48,7 @@ const AddCar = () => {
             })
 
         form.reset();
-        // navigate("/my-cars");
+        navigate("/my-cars");
     };
 
     return (

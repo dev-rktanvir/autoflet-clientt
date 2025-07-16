@@ -1,8 +1,24 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router';
+import Modal from './Modal';
 
-const CarTable = ({ cars, onEdit, onDelete }) => {
-    if (!cars || cars.length === 0) {
+const CarTable = ({ myCars }) => {
+    const [selectedCar, setSelectedCar] = useState(null);
+    const modalRef = useRef();
+
+    const handleUpdate = (id) => {
+        const foundCar = myCars.find(car => car._id === id);
+        setSelectedCar(foundCar);
+        document.activeElement?.blur();
+    };
+
+    useEffect(() => {
+        if (selectedCar && modalRef.current) {
+            modalRef.current.showModal();
+        }
+    }, [selectedCar]);
+
+    if (!myCars || myCars.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center h-[70vh] text-center px-4">
                 <p className="mb-4 text-xl font-heading font-semibold text-gray-600 dark:text-gray-300">
@@ -20,55 +36,48 @@ const CarTable = ({ cars, onEdit, onDelete }) => {
     return (
         <div className="max-w-7xl mx-auto px-4 py-6">
 
-            {/* ✅ Table for large screen */}
-            <div className="hidden lg:block h-[70vh]">
+            {/* ✅ Table for Desktop */}
+            <div className="hidden lg:block h-[70vh] overflow-y-auto">
                 <table className="table w-full text-sm sm:text-base shadow-xl rounded-lg overflow-hidden">
                     <thead className="bg-base-200 font-heading text-secondary uppercase tracking-wide">
                         <tr>
-                            <th className="p-2 sm:p-4">Image</th>
-                            <th className="p-2 sm:p-4">Model</th>
-                            <th className="p-2 sm:p-4">Daily Price</th>
-                            <th className="p-2 sm:p-4">Bookings</th>
-                            <th className="p-2 sm:p-4">Status</th>
-                            <th className="p-2 sm:p-4">Date Added</th>
-                            <th className="p-2 sm:p-4">Actions</th>
+                            <th>Image</th>
+                            <th>Model</th>
+                            <th>Daily Price</th>
+                            <th>Bookings</th>
+                            <th>Status</th>
+                            <th>Date Added</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody className="bg-base-100">
-                        {cars.map((car) => (
+                        {myCars.map((car) => (
                             <tr key={car._id} className="hover:bg-base-200 transition font-body">
-                                <td className="p-2 sm:p-4">
+                                <td>
                                     <img
                                         src={car.imageUrl}
                                         alt={car.carModel}
                                         className="w-20 h-14 object-cover rounded-md border shadow-sm"
                                     />
                                 </td>
-                                <td className="font-medium p-2 sm:p-4 font-heading">{car.carModel}</td>
-                                <td className="text-green-600 font-semibold p-2 sm:p-4">${car.rentalPrice}</td>
-                                <td className="font-semibold p-2 sm:p-4">{car.bookingCount}</td>
-                                <td className="p-2 sm:p-4">
-                                    <span
-                                        className={`badge font-body font-medium ${car.availability ? 'badge-success' : 'badge-error'}`}
-                                    >
+                                <td className="font-heading font-medium">{car.carModel}</td>
+                                <td className="text-green-600 font-semibold">${car.rentalPrice}</td>
+                                <td className="font-semibold">{car.bookingCount}</td>
+                                <td>
+                                    <span className={`badge font-body ${car.availability ? 'badge-success' : 'badge-error'}`}>
                                         {car.availability ? 'Available' : 'Unavailable'}
                                     </span>
                                 </td>
-                                <td className="font-body font-semibold p-2 sm:p-4">
-                                    {new Date(car.dateAdded).toLocaleDateString()}
-                                </td>
-                                <td className="p-2 sm:p-4">
-                                    <div className="flex flex-wrap gap-2 font-heading">
+                                <td>{new Date(car.dateAdded).toLocaleDateString()}</td>
+                                <td>
+                                    <div className="flex gap-2">
                                         <button
                                             className="btn btn-sm btn-outline btn-info"
-                                            onClick={() => onEdit(car)}
+                                            onClick={() => handleUpdate(car._id)}
                                         >
                                             Update
                                         </button>
-                                        <button
-                                            className="btn btn-sm btn-outline btn-error"
-                                            onClick={() => onDelete(car)}
-                                        >
+                                        <button className="btn btn-sm btn-outline btn-error">
                                             Delete
                                         </button>
                                     </div>
@@ -79,28 +88,26 @@ const CarTable = ({ cars, onEdit, onDelete }) => {
                 </table>
             </div>
 
-            {/* ✅ Card format for small screens */}
+            {/* ✅ Card for Mobile */}
             <div className="block lg:hidden space-y-4">
-                {cars.map((car) => (
+                {myCars.map((car) => (
                     <div
                         key={car._id}
-                        className="bg-white rounded-lg shadow-md p-4 flex flex-col justify-between hover:shadow-lg transition"
+                        className="bg-white rounded-lg shadow-md p-4 font-body hover:shadow-lg transition"
                     >
                         <img
                             src={car.imageUrl}
                             alt={car.carModel}
-                            className="w-full h-40 object-cover rounded-md mb-4"
+                            className="w-full h-48 object-cover rounded-md mb-4"
                         />
 
-                        <div className="space-y-1 font-body">
+                        <div className="space-y-2 mb-4">
                             <h3 className="text-xl font-bold font-heading">{car.carModel}</h3>
                             <p className="text-sm text-gray-500">Reg No: {car.registrationNumber}</p>
                             <p className="text-green-600 font-semibold text-base">${car.rentalPrice} / day</p>
                             <p className="text-gray-600 text-sm">Bookings: {car.bookingCount}</p>
                             <p className="text-sm">
-                                <span
-                                    className={`badge font-medium ${car.availability ? 'badge-success' : 'badge-error'}`}
-                                >
+                                <span className={`badge font-medium ${car.availability ? 'badge-success' : 'badge-error'}`}>
                                     {car.availability ? 'Available' : 'Unavailable'}
                                 </span>
                             </p>
@@ -109,16 +116,15 @@ const CarTable = ({ cars, onEdit, onDelete }) => {
                             </p>
                         </div>
 
-                        <div className="mt-4 flex flex-col gap-2">
+                        <div className="mt-4 flex flex-col sm:flex-row gap-2">
                             <button
                                 className="btn btn-sm btn-outline btn-info w-full"
-                                onClick={() => onEdit(car)}
+                                onClick={() => handleUpdate(car._id)}
                             >
                                 Update
                             </button>
                             <button
                                 className="btn btn-sm btn-outline btn-error w-full"
-                                onClick={() => onDelete(car)}
                             >
                                 Delete
                             </button>
@@ -126,6 +132,14 @@ const CarTable = ({ cars, onEdit, onDelete }) => {
                     </div>
                 ))}
             </div>
+
+            {/* ✅ Shared Modal */}
+            <Modal
+                key={selectedCar?._id}
+                car={selectedCar}
+                modalRef={modalRef}
+                onClose={() => setSelectedCar(null)}
+            />
         </div>
     );
 };
