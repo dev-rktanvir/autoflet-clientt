@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import login from '../../assets/lottifiles/login.json';
 import Lottie from 'lottie-react';
 import { useContext } from 'react';
@@ -7,6 +7,7 @@ import Swal from 'sweetalert2';
 
 const Login = () => {
     const { loginUser, googleLogin, setUser } = useContext(AuthContext);
+    const navigate = useNavigate();
 
     const handleLogin = e => {
         e.preventDefault();
@@ -23,6 +24,7 @@ const Login = () => {
                     text: "Welcome back!",
                     icon: "success"
                 });
+                navigate('/');
             })
             .catch(error => {
                 console.error('Login Error:', error);
@@ -44,6 +46,7 @@ const Login = () => {
                     text: `Welcome ${user.displayName}`,
                     icon: "success"
                 });
+                navigate('/');
             })
             .catch(error => {
                 console.error('Google Sign-In Error:', error);

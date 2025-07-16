@@ -4,6 +4,8 @@ import Home from "../Pages/Home/Home";
 import Register from "../Pages/Register/Register";
 import Login from "../Pages/Login/Login";
 import AddCar from "../Pages/add car/AddCar";
+import PrivateRoute from "../provider/PrivateRoute";
+import MyCar from "../Pages/myCar/MyCar";
 
 const router = createBrowserRouter([
   {
@@ -16,7 +18,12 @@ const router = createBrowserRouter([
         },
         {
           path: '/add-car',
-          Component: AddCar
+          element: <PrivateRoute><AddCar></AddCar></PrivateRoute>
+        },
+        {
+          path: '/my-cars/:email',
+          loader: ({params}) => fetch(`http://localhost:5000/my-cars/${params.email}`),
+          element: <PrivateRoute><MyCar></MyCar></PrivateRoute>
         },
         {
             path: '/register',

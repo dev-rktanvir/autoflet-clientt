@@ -27,7 +27,7 @@ const Navbar = () => {
         {
             user && <>
                 <li className='hover:text-primary'><NavLink to='/add-car'>Add Car</NavLink></li>
-                <li className='hover:text-primary'><NavLink to='/my-cars'>My Cars</NavLink></li>
+                <li className='hover:text-primary'><NavLink to={`/my-cars/${user?.email}`}>My Cars</NavLink></li>
                 <li className='hover:text-primary'><NavLink to='/my-bookings'>My Bookings</NavLink></li>
             </>
         }
