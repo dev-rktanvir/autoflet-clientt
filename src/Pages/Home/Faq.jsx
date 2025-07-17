@@ -90,14 +90,9 @@ const FAQ = () => {
                                     )}
                                 </button>
                                 {openIndex === index && faq.answer && (
-                                    <motion.p
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        transition={{ duration: 0.3 }}
-                                        className="text-gray-600 mt-3 text-sm md:text-base"
-                                    >
+                                    <p className="text-gray-600 mt-3 text-sm md:text-base">
                                         {faq.answer}
-                                    </motion.p>
+                                    </p>
                                 )}
                             </motion.div>
                         ))}
