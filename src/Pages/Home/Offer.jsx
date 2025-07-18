@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import Countdown from 'react-countdown';
+import { Link } from 'react-router';
 
 const featuredOffer = {
   title: 'Limited Time: 25% Off on All SUVs!',
@@ -71,9 +72,11 @@ const Offer = () => {
               </p>
             )}
           />
-          <button className="bg-primary hover:bg-orange-600 transition px-5 py-2 rounded-md font-medium">
-            {featuredOffer.button}
-          </button>
+          <Link to='/available-car'>
+            <button className="bg-primary hover:bg-orange-600 transition px-5 py-2 rounded-md font-medium cursor-pointer">
+              {featuredOffer.button}
+            </button>
+          </Link>
         </div>
       </motion.div>
 
@@ -101,9 +104,11 @@ const Offer = () => {
               </span>
               <h4 className="text-xl font-semibold mb-2">{offer.title}</h4>
               <p className="text-gray-600 mb-4">{offer.description}</p>
-              <button className="bg-primary hover:bg-orange-600 text-white px-4 py-2 rounded-md transition font-medium">
-                {offer.button}
-              </button>
+              <Link to='/available-car'>
+                <button className="bg-primary hover:bg-orange-600 text-white px-4 py-2 rounded-md transition font-medium cursor-pointer">
+                  {offer.button}
+                </button>
+              </Link>
             </div>
           </motion.div>
         ))}

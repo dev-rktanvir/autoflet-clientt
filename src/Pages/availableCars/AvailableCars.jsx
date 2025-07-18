@@ -98,7 +98,7 @@ const AvailableCars = () => {
 
                             <button
                                 className="btn btn-sm btn-primary mt-2"
-                                onClick={() => navigate(`/cars/${car.id}`)}
+                                onClick={() => navigate(`/car-details/${car._id}`)}
                             >
                                 Book Now
                             </button>
