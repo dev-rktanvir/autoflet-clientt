@@ -9,6 +9,7 @@ import MyCar from "../Pages/myCar/MyCar";
 import AvailableCars from "../Pages/availableCars/AvailableCars";
 import CarDetails from "../Pages/CarDetails/CarDetails";
 import MyBookings from "../Pages/myBookings/MyBookings";
+import ErrorPage from "../Pages/errorPage/ErrorPage";
 
 const router = createBrowserRouter([
   {
@@ -50,9 +51,14 @@ const router = createBrowserRouter([
         {
             path: '/login',
             Component: Login
-        }
+        },
+        
     ]
   },
+  {
+          path: '/*',
+          Component: ErrorPage
+        }
 ]);
 
 export default router;

@@ -60,57 +60,70 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-[80vh] w-11/12 mx-auto flex flex-col md:flex-row items-center justify-center bg-base-100 mt-10">
+        <div className="min-h-[80vh] w-11/12 max-w-6xl mx-auto my-16 flex flex-col md:flex-row items-center justify-center bg-base-100 mt-10 rounded-lg shadow-lg overflow-hidden">
             {/* Left: Form */}
-            <div className="w-full md:w-1/2 p-8 md:p-16">
-                <h2 className="text-3xl font-bold mb-6 text-center md:text-left">Welcome Back</h2>
-                <form onSubmit={handleLogin} className="space-y-4">
+            <div className="w-full md:w-1/2 p-10 md:p-16 bg-white rounded-lg">
+                <h2 className="text-4xl font-extrabold mb-8 text-center md:text-left text-primary">Welcome Back</h2>
+                <form onSubmit={handleLogin} className="space-y-6">
                     <div>
-                        <label className="label">
-                            <span className="label-text">Email</span>
+                        <label htmlFor="email" className="label font-semibold text-secondary mb-2 block">
+                            Email
                         </label>
                         <input
                             type="email"
-                            placeholder="Email"
+                            id="email"
+                            placeholder="Enter your email"
                             name='email'
-                            className="input input-bordered w-full"
+                            required
+                            className="input input-bordered w-full border-gray-300 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition"
                         />
                     </div>
                     <div>
-                        <label className="label">
-                            <span className="label-text">Password</span>
+                        <label htmlFor="password" className="label font-semibold text-secondary mb-2 block">
+                            Password
                         </label>
                         <input
                             type="password"
-                            placeholder="Password"
+                            id="password"
+                            placeholder="Enter your password"
                             name='password'
-                            className="input input-bordered w-full"
+                            required
+                            className="input input-bordered w-full border-gray-300 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition"
                         />
                     </div>
-                    <button type='submit' className="btn btn-primary w-full mt-4">Login</button>
+                    <button
+                        type='submit'
+                        className="btn btn-primary w-full py-3 font-semibold text-lg rounded-md hover:bg-primary/90 transition"
+                    >
+                        Login
+                    </button>
                 </form>
 
-                <div className="divider">OR</div>
+                <div className="divider my-10">OR</div>
 
                 <button
                     onClick={handleGoogleLogin}
-                    className="btn btn-outline w-full"
+                    className="btn btn-outline w-full flex items-center justify-center gap-3 py-3 rounded-md hover:bg-gray-100 transition"
                 >
-                    <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="w-5 h-5 mr-2" />
+                    <img
+                        src="https://www.svgrepo.com/show/475656/google-color.svg"
+                        alt="Google"
+                        className="w-6 h-6"
+                    />
                     Continue with Google
                 </button>
 
-                <p className="text-sm mt-4 text-center">
+                <p className="text-sm mt-6 text-center text-gray-600">
                     Don't have an account?{' '}
-                    <Link to="/register" className="link link-primary">
+                    <Link to="/register" className="link link-primary font-semibold hover:underline">
                         Register here
                     </Link>
                 </p>
             </div>
 
             {/* Right: Lottie Animation */}
-            <div className="w-3/4 md:w-1/2 h-[300px] md:h-screen">
-                <Lottie animationData={login} loop={true}></Lottie>
+            <div className="w-3/4 md:w-1/2 h-[320px] md:h-[100vh] flex items-center justify-center">
+                <Lottie animationData={login} loop={true} />
             </div>
         </div>
     );
