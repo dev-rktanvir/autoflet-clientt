@@ -3,6 +3,8 @@ import { AuthContext } from "../../provider/AuthProvider";
 import Swal from "sweetalert2";
 import { useLoaderData } from "react-router";
 import "sweetalert2/dist/sweetalert2.min.css";
+import axios from "axios";
+import { FaTrash, FaRegCalendarAlt } from "react-icons/fa";
 
 const MyBookings = () => {
     const bookings = useLoaderData();
@@ -40,28 +42,41 @@ const MyBookings = () => {
             }
         }).then((res) => {
             if (res.isConfirmed) {
-                setData(prev => prev.map(b => b.id === id ? { ...b, status: "Canceled" } : b));
-                Swal.fire({
-                    title: "Canceled",
-                    text: "Your booking has been canceled.",
-                    icon: "success",
-                    confirmButtonColor: "#ff3600",
-                    customClass: {
-                        popup: "rounded-xl shadow-lg px-6 py-4",
-                        confirmButton: "font-heading text-white text-lg py-2 px-6 rounded-lg"
-                    }
-                });
+                axios.patch(`http://localhost:5000/updateOrder/${id}`, { status: "Canceled" })
+                    .then(response => {
+                        if (response.data.modifiedCount > 0) {
+                            setData(prev => prev.map(b => b.id === id ? { ...b, status: "Canceled" } : b));
+                            Swal.fire({
+                                title: "Canceled",
+                                text: "Your booking has been canceled.",
+                                icon: "success",
+                                confirmButtonColor: "#ff3600",
+                                customClass: {
+                                    popup: "rounded-xl shadow-lg px-6 py-4",
+                                    confirmButton: "font-heading text-white text-lg py-2 px-6 rounded-lg"
+                                }
+                            });
+                        } else {
+                            Swal.fire("No changes made.", "", "info");
+                        }
+                    })
+                    .catch(error => {
+                        console.error(error);
+                        Swal.fire("Error", "Could not cancel booking", "error");
+                    });
             }
         });
     };
 
+
     const handleModify = (id) => {
+        console.log(id)
         Swal.fire({
             title: `<span class="text-xl font-heading text-primary">Modify Booking Dates</span>`,
             html: `
-        <input type="datetime-local" id="startDt" class="swal2-input font-body" placeholder="New Start">
-        <input type="datetime-local" id="endDt" class="swal2-input font-body" placeholder="New End">
-      `,
+            <input type="datetime-local" id="startDt" class="swal2-input font-body" placeholder="New Start">
+            <input type="datetime-local" id="endDt" class="swal2-input font-body" placeholder="New End">
+        `,
             showCancelButton: true,
             confirmButtonText: "Confirm",
             cancelButtonText: "Cancel",
@@ -83,24 +98,51 @@ const MyBookings = () => {
             }
         }).then((res) => {
             if (res.isConfirmed) {
-                setData(prev => prev.map(b => b.id === id ? {
-                    ...b,
-                    startDate: res.value.start,
-                    endDate: res.value.end
-                } : b));
-                Swal.fire({
-                    title: "Updated",
-                    text: "Booking date updated successfully.",
-                    icon: "success",
-                    confirmButtonColor: "#ff3600",
-                    customClass: {
-                        popup: "rounded-xl shadow-lg px-6 py-4",
-                        confirmButton: "font-heading text-white text-lg py-2 px-6 rounded-lg"
-                    }
-                });
+                const journeyStart = new Date(res.value.start).toISOString();
+                const journeyEnd = new Date(res.value.end).toISOString();
+
+                // 🔁 Send updated data to backend
+                fetch(`http://localhost:5000/updateOrder/${id}`, {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ journeyStart, journeyEnd })
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.modifiedCount > 0) {
+                            // ✅ Update local state (UI)
+                            setData(prev =>
+                                prev.map(b =>
+                                    b.id === id
+                                        ? { ...b, journeyStart, journeyEnd }
+                                        : b
+                                )
+                            );
+
+                            Swal.fire({
+                                title: "Updated",
+                                text: "Booking date updated successfully.",
+                                icon: "success",
+                                confirmButtonColor: "#ff3600",
+                                customClass: {
+                                    popup: "rounded-xl shadow-lg px-6 py-4",
+                                    confirmButton: "font-heading text-white text-lg py-2 px-6 rounded-lg"
+                                }
+                            });
+                        } else {
+                            Swal.fire("No changes made.", "", "info");
+                        }
+                    })
+                    .catch((err) => {
+                        console.error(err);
+                        Swal.fire("Error", "Could not update booking", "error");
+                    });
             }
         });
     };
+
 
     if (!user) {
         return (
@@ -154,13 +196,13 @@ const MyBookings = () => {
                                             onClick={() => handleModify(b.id)}
                                             className="btn btn-sm btn-outline btn-info"
                                         >
-                                            Modify
+                                           <FaRegCalendarAlt /> Modify Date
                                         </button>
                                         <button
                                             onClick={() => handleCancel(b.id)}
                                             className="btn btn-sm btn-outline btn-error"
                                         >
-                                            Cancel
+                                           <FaTrash /> Cancel
                                         </button>
                                     </div>
                                 </td>
