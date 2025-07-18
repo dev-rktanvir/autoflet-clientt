@@ -7,10 +7,13 @@ import Swal from 'sweetalert2';
 const CarTable = ({ myCars: initialCars }) => {
     const [myCars, setMyCars] = useState(initialCars);
     const [selectedCar, setSelectedCar] = useState(null);
+    const [sortBy, setSortBy] = useState("newest");
     const modalRef = useRef();
 
     const handleCarUpdated = (updatedCar) => {
-        setMyCars(prevCars => prevCars.map(car => car._id === updatedCar._id ? updatedCar : car));
+        setMyCars(prevCars =>
+            prevCars.map(car => car._id === updatedCar._id ? updatedCar : car)
+        );
     };
 
     const handleUpdate = (id) => {
@@ -34,19 +37,10 @@ const CarTable = ({ myCars: initialCars }) => {
             try {
                 await axios.delete(`http://localhost:5000/car-delete/${id}`);
                 setMyCars(prevCars => prevCars.filter(car => car._id !== id));
-
-                Swal.fire(
-                    'Deleted!',
-                    'The car has been deleted.',
-                    'success'
-                );
+                Swal.fire('Deleted!', 'The car has been deleted.', 'success');
             } catch (error) {
                 console.error("Error deleting car:", error);
-                Swal.fire(
-                    'Error!',
-                    'Failed to delete the car. Please try again.',
-                    'error'
-                );
+                Swal.fire('Error!', 'Failed to delete the car. Please try again.', 'error');
             }
         }
     };
@@ -72,10 +66,39 @@ const CarTable = ({ myCars: initialCars }) => {
         );
     }
 
+    const sortedCars = [...myCars].sort((a, b) => {
+        switch (sortBy) {
+            case "newest":
+                return new Date(b.dateAdded) - new Date(a.dateAdded);
+            case "oldest":
+                return new Date(a.dateAdded) - new Date(b.dateAdded);
+            case "lowest":
+                return a.rentalPrice - b.rentalPrice;
+            case "highest":
+                return b.rentalPrice - a.rentalPrice;
+            default:
+                return 0;
+        }
+    });
+
     return (
         <div className="max-w-7xl mx-auto px-4 py-6">
 
-            {/*  Table for Desktop */}
+            {/* Sorting Dropdown */}
+            <div className="flex justify-end mb-4">
+                <select
+                    className="select select-bordered w-52"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                >
+                    <option value="newest">Date Added: Newest First</option>
+                    <option value="oldest">Date Added: Oldest First</option>
+                    <option value="lowest">Price: Low to High</option>
+                    <option value="highest">Price: High to Low</option>
+                </select>
+            </div>
+
+            {/* Table View for Desktop */}
             <div className="hidden lg:block h-[70vh] overflow-y-auto">
                 <table className="table w-full text-sm sm:text-base shadow-xl rounded-lg overflow-hidden">
                     <thead className="bg-base-200 font-heading text-secondary uppercase tracking-wide">
@@ -90,7 +113,7 @@ const CarTable = ({ myCars: initialCars }) => {
                         </tr>
                     </thead>
                     <tbody className="bg-base-100">
-                        {myCars.map((car) => (
+                        {sortedCars.map((car) => (
                             <tr key={car._id} className="hover:bg-base-200 transition font-body">
                                 <td>
                                     <img
@@ -130,9 +153,9 @@ const CarTable = ({ myCars: initialCars }) => {
                 </table>
             </div>
 
-            {/*  Card for Mobile */}
+            {/* Mobile Card View */}
             <div className="block lg:hidden space-y-4">
-                {myCars.map((car) => (
+                {sortedCars.map((car) => (
                     <div
                         key={car._id}
                         className="bg-white rounded-lg shadow-md p-4 font-body hover:shadow-lg transition"
@@ -176,7 +199,7 @@ const CarTable = ({ myCars: initialCars }) => {
                 ))}
             </div>
 
-            {/* Shared Modal */}
+            {/* Modal */}
             <Modal
                 key={selectedCar?._id}
                 car={selectedCar}
