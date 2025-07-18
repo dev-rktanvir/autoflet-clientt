@@ -112,7 +112,7 @@ const MyBookings = () => {
                     .then(res => res.json())
                     .then(data => {
                         if (data.modifiedCount > 0) {
-                            // ✅ Update local state (UI)
+                            // Update local state (UI)
                             setData(prev =>
                                 prev.map(b =>
                                     b.id === id
@@ -156,7 +156,7 @@ const MyBookings = () => {
         <div className="max-w-7xl mx-auto px-4 py-6">
             <h2 className="text-4xl font-bold text-primary my-3 font-heading">My Bookings</h2>
 
-            {/* ✅ Table for Desktop */}
+            {/* Table for Desktop */}
             <div className="hidden lg:block h-[70vh] overflow-y-auto">
                 <table className="table w-full text-sm sm:text-base shadow-xl rounded-lg overflow-hidden">
                     <thead className="bg-base-200 font-heading text-secondary uppercase tracking-wide">
@@ -212,7 +212,7 @@ const MyBookings = () => {
                 </table>
             </div>
 
-            {/* ✅ Card for Mobile */}
+            {/* Card for Mobile */}
             <div className="block lg:hidden space-y-4">
                 {data.length === 0 ? (
                     <p className="text-gray-500 text-center">No bookings found.</p>

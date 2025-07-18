@@ -1,15 +1,54 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router';
 import Modal from './Modal';
+import axios from 'axios';
+import Swal from 'sweetalert2';
 
-const CarTable = ({ myCars }) => {
+const CarTable = ({ myCars: initialCars }) => {
+    const [myCars, setMyCars] = useState(initialCars);
     const [selectedCar, setSelectedCar] = useState(null);
     const modalRef = useRef();
+
+    const handleCarUpdated = (updatedCar) => {
+        setMyCars(prevCars => prevCars.map(car => car._id === updatedCar._id ? updatedCar : car));
+    };
 
     const handleUpdate = (id) => {
         const foundCar = myCars.find(car => car._id === id);
         setSelectedCar(foundCar);
         document.activeElement?.blur();
+    };
+
+    const handleDelete = async (id) => {
+        const result = await Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!'
+        });
+
+        if (result.isConfirmed) {
+            try {
+                await axios.delete(`http://localhost:5000/car-delete/${id}`);
+                setMyCars(prevCars => prevCars.filter(car => car._id !== id));
+
+                Swal.fire(
+                    'Deleted!',
+                    'The car has been deleted.',
+                    'success'
+                );
+            } catch (error) {
+                console.error("Error deleting car:", error);
+                Swal.fire(
+                    'Error!',
+                    'Failed to delete the car. Please try again.',
+                    'error'
+                );
+            }
+        }
     };
 
     useEffect(() => {
@@ -36,7 +75,7 @@ const CarTable = ({ myCars }) => {
     return (
         <div className="max-w-7xl mx-auto px-4 py-6">
 
-            {/* ✅ Table for Desktop */}
+            {/*  Table for Desktop */}
             <div className="hidden lg:block h-[70vh] overflow-y-auto">
                 <table className="table w-full text-sm sm:text-base shadow-xl rounded-lg overflow-hidden">
                     <thead className="bg-base-200 font-heading text-secondary uppercase tracking-wide">
@@ -77,7 +116,10 @@ const CarTable = ({ myCars }) => {
                                         >
                                             Update
                                         </button>
-                                        <button className="btn btn-sm btn-outline btn-error">
+                                        <button
+                                            className="btn btn-sm btn-outline btn-error"
+                                            onClick={() => handleDelete(car._id)}
+                                        >
                                             Delete
                                         </button>
                                     </div>
@@ -88,7 +130,7 @@ const CarTable = ({ myCars }) => {
                 </table>
             </div>
 
-            {/* ✅ Card for Mobile */}
+            {/*  Card for Mobile */}
             <div className="block lg:hidden space-y-4">
                 {myCars.map((car) => (
                     <div
@@ -125,6 +167,7 @@ const CarTable = ({ myCars }) => {
                             </button>
                             <button
                                 className="btn btn-sm btn-outline btn-error w-full"
+                                onClick={() => handleDelete(car._id)}
                             >
                                 Delete
                             </button>
@@ -133,12 +176,13 @@ const CarTable = ({ myCars }) => {
                 ))}
             </div>
 
-            {/* ✅ Shared Modal */}
+            {/* Shared Modal */}
             <Modal
                 key={selectedCar?._id}
                 car={selectedCar}
                 modalRef={modalRef}
                 onClose={() => setSelectedCar(null)}
+                onCarUpdated={handleCarUpdated}
             />
         </div>
     );

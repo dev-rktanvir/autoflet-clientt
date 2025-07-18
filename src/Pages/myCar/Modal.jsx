@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import { FaTimes } from 'react-icons/fa';
 import Swal from 'sweetalert2';
 
-const Modal = ({ car, modalRef, onClose }) => {
+const Modal = ({ car, modalRef, onClose, onCarUpdated }) => {
     if (!car) return null;
 
     const handleSubmit = (e) => {
@@ -32,6 +32,7 @@ const Modal = ({ car, modalRef, onClose }) => {
                         timer: 2000,
                         showConfirmButton: false
                     });
+                    onCarUpdated({ ...car, ...updatedCar });
                     closeModal();
                 } else {
                     Swal.fire({
@@ -67,7 +68,7 @@ const Modal = ({ car, modalRef, onClose }) => {
             const firstInput = modalRef.current.querySelector('input, textarea, button');
             firstInput?.focus();
         }
-    }, [car]);
+    }, [car, modalRef]);
 
     return (
         <dialog ref={modalRef} id="my_modal_5" className="modal modal-bottom sm:modal-middle">
@@ -86,21 +87,73 @@ const Modal = ({ car, modalRef, onClose }) => {
                 </h2>
 
                 <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 font-body">
-                    <input name="carModel" type="text" defaultValue={car.carModel} className="input input-bordered w-full" required />
-                    <input name="rentalPrice" type="number" defaultValue={car.rentalPrice} className="input input-bordered w-full" required />
-                    <input name="registrationNumber" type="text" defaultValue={car.registrationNumber} className="input input-bordered w-full" required />
-                    <input name="features" type="text" defaultValue={car.features?.join(', ')} className="input input-bordered w-full" />
-                    <input name="imageUrl" type="url" defaultValue={car.imageUrl} className="input input-bordered w-full" required />
-                    <input name="location" type="text" defaultValue={car.location} className="input input-bordered w-full" required />
+                    <input
+                        name="carModel"
+                        type="text"
+                        defaultValue={car.carModel}
+                        placeholder="Car Model (e.g., Toyota Corolla)"
+                        className="input input-bordered w-full"
+                        required
+                    />
+                    <input
+                        name="rentalPrice"
+                        type="number"
+                        defaultValue={car.rentalPrice}
+                        placeholder="Rental Price (e.g., 50)"
+                        className="input input-bordered w-full"
+                        required
+                    />
+                    <input
+                        name="registrationNumber"
+                        type="text"
+                        defaultValue={car.registrationNumber}
+                        placeholder="Registration Number (e.g., AB-1234)"
+                        className="input input-bordered w-full"
+                        required
+                    />
+                    <input
+                        name="features"
+                        type="text"
+                        defaultValue={car.features?.join(', ')}
+                        placeholder="Features (comma-separated, e.g., AC, GPS, Bluetooth)"
+                        className="input input-bordered w-full"
+                    />
+                    <input
+                        name="imageUrl"
+                        type="url"
+                        defaultValue={car.imageUrl}
+                        placeholder="Image URL"
+                        className="input input-bordered w-full"
+                        required
+                    />
+                    <input
+                        name="location"
+                        type="text"
+                        defaultValue={car.location}
+                        placeholder="Location (e.g., Dhaka)"
+                        className="input input-bordered w-full"
+                        required
+                    />
 
                     <div className="md:col-span-2">
-                        <textarea name="description" defaultValue={car.description} className="textarea textarea-bordered w-full" rows="4" />
+                        <textarea
+                            name="description"
+                            defaultValue={car.description}
+                            placeholder="Description about the car..."
+                            className="textarea textarea-bordered w-full"
+                            rows="4"
+                        />
                     </div>
 
                     <div className="md:col-span-2 flex items-center gap-3">
                         <label className="label cursor-pointer">
                             <span className="label-text font-medium">Available for Rent?</span>
-                            <input name="availability" type="checkbox" className="toggle toggle-primary ml-3" defaultChecked={car.availability} />
+                            <input
+                                name="availability"
+                                type="checkbox"
+                                className="toggle toggle-primary ml-3"
+                                defaultChecked={car.availability}
+                            />
                         </label>
                     </div>
 
@@ -110,6 +163,7 @@ const Modal = ({ car, modalRef, onClose }) => {
                         </button>
                     </div>
                 </form>
+
             </div>
         </dialog>
     );
