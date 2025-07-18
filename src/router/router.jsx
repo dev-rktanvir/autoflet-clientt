@@ -8,6 +8,7 @@ import PrivateRoute from "../provider/PrivateRoute";
 import MyCar from "../Pages/myCar/MyCar";
 import AvailableCars from "../Pages/availableCars/AvailableCars";
 import CarDetails from "../Pages/CarDetails/CarDetails";
+import MyBookings from "../Pages/myBookings/MyBookings";
 
 const router = createBrowserRouter([
   {
@@ -36,6 +37,11 @@ const router = createBrowserRouter([
           path: '/car-details/:id',
           loader: () => fetch('http://localhost:5000/all-cars'),
           Component: CarDetails
+        },
+        {
+          path: '/my-bookings/:email',
+          loader: ({params}) => fetch(`http://localhost:5000/myBookings/${params.email}`),
+          element: <PrivateRoute><MyBookings></MyBookings></PrivateRoute>
         },
         {
             path: '/register',

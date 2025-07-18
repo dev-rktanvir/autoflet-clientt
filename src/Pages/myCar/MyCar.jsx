@@ -7,7 +7,7 @@ const MyCar = () => {
 
     return (
         <div className="p-6 max-w-7xl mx-auto">
-            <h1 className="text-3xl font-bold mb-6">My Cars</h1>
+            <h1 className="text-4xl font-bold text-primary my-3 font-heading">My Cars</h1>
             <CarTable myCars={myCars}></CarTable>
         </div>
     );

@@ -1,59 +1,87 @@
-import React from "react";
-import { useParams, useNavigate, useLoaderData } from "react-router";
+import React, { use, useState } from "react";
+import { useParams, useNavigate, useLoaderData, useLocation } from "react-router";
 import Swal from "sweetalert2";
 import { FaStar } from "react-icons/fa";
 import { MdOutlineLocalGasStation } from "react-icons/md";
-import { AiOutlineCar } from "react-icons/ai";
+import { AuthContext } from "../../provider/AuthProvider";
+import axios from "axios";
 
 const CarDetails = () => {
+    const { user } = use(AuthContext);
     const cars = useLoaderData();
     const params = useParams();
+    const location = useLocation();
     const navigate = useNavigate();
     const car = cars.find((c) => c._id === params.id);
+
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
 
     if (!car) return <p className="text-center text-red-500">Car not found!</p>;
 
     const handleBooking = () => {
-        Swal.fire({
-            title: `<span class="text-2xl text-primary font-heading font-bold">${car.carModel}</span>`,
-            html: `
-      <div class="text-left font-body text-base space-y-2">
-        <div><span class="font-semibold text-secondary font-body">Price/Day:</span> <span class="text-primary font-semibold font-body">$${car.rentalPrice}</span></div>
-        <div><span class="font-semibold text-secondary font-body">Location:</span> ${car.location}</div>
-        <div><span class="font-semibold text-secondary font-body">Registration:</span> ${car.registrationNumber}</div>
-        <div><span class="font-semibold text-secondary font-body">Availability:</span> ${car.availability ? "Available" : "Not Available"}</div>
-      </div>
-    `,
-            showCancelButton: true,
-            confirmButtonText: "Book Now",
-            cancelButtonText: "Cancel",
-            confirmButtonColor: "#ff3600",  
-            cancelButtonColor: "#040401",   
-            background: "#ffffff",     
-            customClass: {
-                popup: "rounded-2xl shadow-lg px-6 py-5",
-                title: "mt-2",
-                content: "mt-4",
-                confirmButton: "font-heading text-white text-lg py-2 px-6 rounded-lg",
-                cancelButton: "ml-2 text-body text-base"
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                Swal.fire({
-                    title: "Booked!",
-                    text: "Your car has been successfully booked.",
-                    icon: "success",
-                    confirmButtonColor: "#ff3600",
-                    customClass: {
-                        popup: "rounded-xl shadow-lg px-6 py-4",
-                        confirmButton: "font-heading text-white text-lg py-2 px-6 rounded-lg"
-                    }
-                });
-            }
-        });
+        if (!user) {
+            Swal.fire({
+                title: "Login Required",
+                text: "You must be logged in to book this car.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Login Now",
+                cancelButtonText: "Cancel",
+                confirmButtonColor: "#ff3600",
+                cancelButtonColor: "#040401",
+                background: "#ffffff",
+                customClass: {
+                    popup: "rounded-2xl shadow-lg px-6 py-5",
+                    title: "text-xl font-heading text-primary",
+                    content: "text-base font-body",
+                    confirmButton: "font-heading text-white text-lg py-2 px-6 rounded-lg",
+                    cancelButton: "ml-2 text-body text-base"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    navigate("/login", { state: { from: location.pathname } });
+                }
+            });
+            return;
+        }
+
+        if (!startDate || !endDate) {
+            Swal.fire({
+                title: "Missing Dates",
+                text: "Please select both journey start and end date with time.",
+                icon: "error"
+            });
+            return;
+        }
+
+        const bookingData = {
+            id: car._id,
+            email: user.email,
+            journeyStart: new Date(startDate).toISOString(),
+            journeyEnd: new Date(endDate).toISOString(),
+            status: "active"
+        };
+
+        axios.post('http://localhost:5000/bookings', bookingData)
+            .then(res => {
+                if (res.data.insertedId) {
+                    Swal.fire({
+                        title: "Booked!",
+                        text: "Your car has been successfully booked.",
+                        icon: "success",
+                        confirmButtonColor: "#ff3600",
+                        customClass: {
+                            popup: "rounded-xl shadow-lg px-6 py-4",
+                            confirmButton: "font-heading text-white text-lg py-2 px-6 rounded-lg"
+                        }
+                    });
+                }
+            })
+            .catch(error => {
+                console.log(error);
+            });
     };
-
-
 
     return (
         <div className="max-w-5xl mx-auto p-4 space-y-6">
@@ -65,7 +93,7 @@ const CarDetails = () => {
             </button>
 
             {/* Title */}
-            <h1 className="text-3xl font-heading font-bold">{car.carModel}</h1>
+            <h1 className="text-4xl font-bold text-primary my-2 font-heading">{car.carModel}</h1>
 
             {/* Image Section */}
             <div className="w-full h-96 rounded-xl overflow-hidden shadow-md">
@@ -128,6 +156,33 @@ const CarDetails = () => {
                     <p className="text-gray-600">{car.addedBy.name} ({car.addedBy.email})</p>
                 </div>
             )}
+
+            {/* Select Booking Date */}
+            <div className="bg-gray-100 rounded-xl p-6 mt-8 shadow-md">
+                <h2 className="text-2xl font-heading text-primary font-bold mb-4 flex items-center gap-2">
+                    Select Journey Dates
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-body text-base">
+                    <div>
+                        <label className="block mb-2 text-secondary font-medium">Journey Start</label>
+                        <input
+                            type="datetime-local"
+                            className="input input-bordered w-full"
+                            value={startDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                        />
+                    </div>
+                    <div>
+                        <label className="block mb-2 text-secondary font-medium">Journey End</label>
+                        <input
+                            type="datetime-local"
+                            className="input input-bordered w-full"
+                            value={endDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                        />
+                    </div>
+                </div>
+            </div>
 
             {/* Book Now Button */}
             <div className="text-center pt-6">
