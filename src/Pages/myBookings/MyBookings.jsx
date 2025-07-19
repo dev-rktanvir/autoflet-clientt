@@ -8,7 +8,6 @@ import { FaTrash, FaRegCalendarAlt } from "react-icons/fa";
 
 const MyBookings = () => {
     const bookings = useLoaderData();
-    console.log(bookings);
     const { user } = useContext(AuthContext);
     const [data, setData] = useState(bookings || []);
 
@@ -42,7 +41,7 @@ const MyBookings = () => {
             }
         }).then((res) => {
             if (res.isConfirmed) {
-                axios.patch(`http://localhost:5000/updateOrder/${id}`, { status: "Canceled" })
+                axios.patch(`https://auto-fleet-server.vercel.app/updateOrder/${id}`, { status: "Canceled" })
                     .then(response => {
                         if (response.data.modifiedCount > 0) {
                             setData(prev => prev.map(b => b.id === id ? { ...b, status: "Canceled" } : b));
@@ -70,7 +69,6 @@ const MyBookings = () => {
 
 
     const handleModify = (id) => {
-        console.log(id)
         Swal.fire({
             title: `<span class="text-xl font-heading text-primary">Modify Booking Dates</span>`,
             html: `
@@ -102,7 +100,7 @@ const MyBookings = () => {
                 const journeyEnd = new Date(res.value.end).toISOString();
 
                 // 🔁 Send updated data to backend
-                fetch(`http://localhost:5000/updateOrder/${id}`, {
+                fetch(`https://auto-fleet-server.vercel.app/updateOrder/${id}`, {
                     method: "PATCH",
                     headers: {
                         "Content-Type": "application/json"

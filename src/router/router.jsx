@@ -26,22 +26,22 @@ const router = createBrowserRouter([
         },
         {
           path: '/my-cars/:email',
-          loader: ({params}) => fetch(`http://localhost:5000/my-cars/${params.email}`),
+          loader: ({params}) => fetch(`https://auto-fleet-server.vercel.app/my-cars/${params.email}`),
           element: <PrivateRoute><MyCar></MyCar></PrivateRoute>
         },
         {
           path: '/available-car',
-          loader: () => fetch('http://localhost:5000/all-cars'),
+          loader: () => fetch('https://auto-fleet-server.vercel.app/all-cars'),
           Component: AvailableCars
         },
         {
           path: '/car-details/:id',
-          loader: () => fetch('http://localhost:5000/all-cars'),
+          loader: () => fetch('https://auto-fleet-server.vercel.app/all-cars'),
           Component: CarDetails
         },
         {
           path: '/my-bookings/:email',
-          loader: ({params}) => fetch(`http://localhost:5000/myBookings/${params.email}`),
+          loader: ({params}) => fetch(`https://auto-fleet-server.vercel.app/myBookings/${params.email}`),
           element: <PrivateRoute><MyBookings></MyBookings></PrivateRoute>
         },
         {

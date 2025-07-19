@@ -22,7 +22,7 @@ const Modal = ({ car, modalRef, onClose, onCarUpdated }) => {
         };
 
         // send data to DB
-        axios.put(`http://localhost:5000/car-update/${car._id}`, updatedCar)
+        axios.put(`https://auto-fleet-server.vercel.app/car-update/${car._id}`, updatedCar)
             .then(res => {
                 if (res.data.modifiedCount) {
                     Swal.fire({

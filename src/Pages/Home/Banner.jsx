@@ -1,15 +1,9 @@
 import React from 'react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { FaCarSide } from 'react-icons/fa';
 import picture from "../../assets/heroBg.jpg";
 
 const Banner = () => {
-    const navigate = useNavigate();
-
-    const handleViewCars = () => {
-        navigate('/available-cars');
-    };
-
     return (
         <div className="relative w-full h-[90vh]">
             {/* Background image/video */}
@@ -30,13 +24,12 @@ const Banner = () => {
                 <p className="mt-4 text-xl font-light drop-shadow">
                     Your Next Car Awaits You.
                 </p>
-                <button
-                    onClick={handleViewCars}
-                    className="mt-8 btn btn-primary gap-2 shadow-lg"
-                >
-                    <FaCarSide className="text-xl" />
-                    View Available Cars
-                </button>
+                <Link to='/available-car'>
+                    <button className="mt-8 btn btn-primary gap-2 shadow-lg">
+                        <FaCarSide className="text-xl" />
+                        View Available Cars
+                    </button>
+                </Link>
             </div>
         </div>
     );

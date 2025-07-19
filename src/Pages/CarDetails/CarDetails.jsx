@@ -63,7 +63,7 @@ const CarDetails = () => {
             status: "active"
         };
 
-        axios.post('http://localhost:5000/bookings', bookingData)
+        axios.post('https://auto-fleet-server.vercel.app/bookings', bookingData)
             .then(res => {
                 if (res.data.insertedId) {
                     Swal.fire({
@@ -76,10 +76,11 @@ const CarDetails = () => {
                             confirmButton: "font-heading text-white text-lg py-2 px-6 rounded-lg"
                         }
                     });
+                    navigate(`/my-bookings/${user?.email}`)
                 }
             })
             .catch(error => {
-                console.log(error);
+                
             });
     };
 

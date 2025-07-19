@@ -33,7 +33,7 @@ const AddCar = () => {
         };
 
         // send data to DB
-        axios.post('http://localhost:5000/add-car', carData)
+        axios.post('https://auto-fleet-server.vercel.app/add-car', carData)
             .then(res => {
                 if (res.data.insertedId) {
                     Swal.fire({
@@ -44,7 +44,7 @@ const AddCar = () => {
                 }
             })
             .catch(error => {
-                console.log(error)
+                
             })
 
         form.reset();

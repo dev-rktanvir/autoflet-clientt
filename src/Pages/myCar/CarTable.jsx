@@ -35,7 +35,7 @@ const CarTable = ({ myCars: initialCars }) => {
 
         if (result.isConfirmed) {
             try {
-                await axios.delete(`http://localhost:5000/car-delete/${id}`);
+                await axios.delete(`https://auto-fleet-server.vercel.app/car-delete/${id}`);
                 setMyCars(prevCars => prevCars.filter(car => car._id !== id));
                 Swal.fire('Deleted!', 'The car has been deleted.', 'success');
             } catch (error) {
@@ -126,7 +126,7 @@ const CarTable = ({ myCars: initialCars }) => {
                                 <td className="text-green-600 font-semibold">${car.rentalPrice}</td>
                                 <td className="font-semibold">{car.bookingCount}</td>
                                 <td>
-                                    <span className={`badge font-body ${car.availability ? 'badge-success' : 'badge-error'}`}>
+                                    <span className={`badge font-heading text-white bg-primary border-none py-3 ${car.availability ? 'badge-success' : 'badge-error'}`}>
                                         {car.availability ? 'Available' : 'Unavailable'}
                                     </span>
                                 </td>

@@ -1,19 +1,21 @@
 import { formatDistanceToNow } from 'date-fns';
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 
 const RecentListing = () => {
-     const [carData, setCarData] = useState([]);
+    const [carData, setCarData] = useState([]);
+    const navigate = useNavigate();
 
-     useEffect(() => {
-    fetch('http://localhost:5000/all-cars?limit=6')
-    .then(res => res.json())
-    .then((data) => {
-        setCarData(data);
-      })
-      .catch((err) => {
-
-      });
-  }, []);
+    useEffect(() => {
+        fetch('https://auto-fleet-server.vercel.app/all-cars?limit=6')
+            .then(res => res.json())
+            .then((data) => {
+                setCarData(data);
+            })
+            .catch((err) => {
+                console.error(err);
+            });
+    }, []);
 
     return (
         <section className="py-12 bg-base-100">
@@ -25,6 +27,7 @@ const RecentListing = () => {
                         <div
                             key={car._id}
                             className="bg-white rounded-lg shadow-md overflow-hidden cursor-pointer transform transition duration-300 hover:scale-105 hover:shadow-xl"
+                            onClick={() => navigate(`/car-details/${car._id}`)} // ✅ ক্লিক করলে রিডাইরেক্ট
                         >
                             <img
                                 src={car.imageUrl}
@@ -37,7 +40,7 @@ const RecentListing = () => {
 
                                 <div className="flex items-center justify-between mt-3">
                                     <span
-                                        className={`badge ${car.availability ? 'badge-success' : 'badge-error'
+                                        className={`badge text-white bg-primary border-none font-heading py-4 ${car.availability ? 'badge-success' : 'badge-error'
                                             }`}
                                     >
                                         {car.availability ? 'Available' : 'Unavailable'}
@@ -47,7 +50,9 @@ const RecentListing = () => {
                                     </span>
                                 </div>
 
-                                <p className="mt-2 text-sm text-gray-400">Added {formatDistanceToNow(new Date(car.dateAdded), {addSuffix: true})}</p>
+                                <p className="mt-2 text-sm text-gray-400">
+                                    Added {formatDistanceToNow(new Date(car.dateAdded), { addSuffix: true })}
+                                </p>
                             </div>
                         </div>
                     ))}
